@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+data/phiusiil_clean.csv
+data/openphish_feed.txt
