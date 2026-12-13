@@ -1,0 +1,57 @@
+====================================================================================
+STAGE 4: HONEST OUT-OF-SAMPLE TEST (24 HAND-PICKED URLs)
+====================================================================================
+Model tested          : XGBoost (Tuned) (raw ML layer only, threshold = 0.50)
+Overlap with dataset  : 0 of 24 URLs found in phiusiil_clean.csv
+
+ # True       Pred       P(Phish) Status  URL
+------------------------------------------------------------------------------------
+ 1 Legitimate Phishing     100.0% FP      https://en.wikipedia.org/wiki/Phishing
+ 2 Legitimate Phishing     100.0% FP      https://docs.python.org/3/library/urllib.parse.html
+ 3 Legitimate Phishing     100.0% FP      https://github.com/scikit-learn/scikit-learn
+ 4 Legitimate Phishing     100.0% FP      https://www.amazon.com/dp/B09V3KXJPB
+ 5 Legitimate Phishing     100.0% FP      https://www.nytimes.com/section/technology
+ 6 Legitimate Phishing     100.0% FP      https://scholar.google.com/scholar?q=phishing+url+detection
+ 7 Legitimate Phishing     100.0% FP      https://stackoverflow.com/questions/tagged/python
+ 8 Legitimate Phishing     100.0% FP      https://www.paypal.com/us/home
+ 9 Legitimate Phishing     100.0% FP      https://www.microsoft.com/en-us/security
+10 Legitimate Phishing     100.0% FP      https://www.bbc.co.uk/news/technology
+11 Legitimate Phishing     100.0% FP      https://www.khanacademy.org/computing/computer-science
+12 Legitimate Phishing     100.0% FP      https://www.irs.gov/individuals
+13 Phishing   Phishing     100.0% OK      http://paypal.com.account-verify-alert.xyz/login
+14 Phishing   Phishing     100.0% OK      https://apple-id-support.secure-update-check.top/confirm
+15 Phishing   Phishing     100.0% OK      http://microsoft-365-password-reset.club/auth/login.php
+16 Phishing   Phishing     100.0% OK      http://192.168.45.12/chase/bank/verify.html
+17 Phishing   Phishing     100.0% OK      https://amazon.order-refund-9921.online/account/update
+18 Phishing   Phishing     100.0% OK      http://netflix-billing-suspended.site/confirm-payment
+19 Phishing   Phishing     100.0% OK      http://login-google-security-check.tk/verify?user=123
+20 Phishing   Phishing     100.0% OK      https://accounts.google.com@evil-login-portal.xyz/signin
+21 Phishing   Phishing     100.0% OK      http://wellsfargo.bank-verify-session.icu/secure/login
+22 Phishing   Phishing     100.0% OK      https://dhl-express-parcel-fee.click/track/confirm?id=88421
+23 Phishing   Phishing     100.0% OK      http://facebook-copyright-appeal-2026.work/password
+24 Phishing   Phishing     100.0% OK      http://dropbox-shared-invoice-doc.pw/login/index.html
+
+------------------------------------------------------------------------------------
+SUMMARY: 12/24 correct (50.0% accuracy)
+  True Negatives  (Legit -> Legit)   : 0
+  True Positives  (Phish -> Phish)   : 12
+  False Positives (Legit -> Phish)   : 12
+  False Negatives (Phish -> Legit)   : 0
+
+FALSE POSITIVES (Legitimate sites wrongly flagged as Phishing):
+  - [100.0%] https://en.wikipedia.org/wiki/Phishing
+  - [100.0%] https://docs.python.org/3/library/urllib.parse.html
+  - [100.0%] https://github.com/scikit-learn/scikit-learn
+  - [100.0%] https://www.amazon.com/dp/B09V3KXJPB
+  - [100.0%] https://www.nytimes.com/section/technology
+  - [100.0%] https://scholar.google.com/scholar?q=phishing+url+detection
+  - [100.0%] https://stackoverflow.com/questions/tagged/python
+  - [100.0%] https://www.paypal.com/us/home
+  - [100.0%] https://www.microsoft.com/en-us/security
+  - [100.0%] https://www.bbc.co.uk/news/technology
+  - [100.0%] https://www.khanacademy.org/computing/computer-science
+  - [100.0%] https://www.irs.gov/individuals
+
+FALSE NEGATIVES (Phishing sites missed as Legitimate):
+  (None)
+====================================================================================

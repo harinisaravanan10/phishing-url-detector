@@ -1,0 +1,91 @@
+# Layer 1: Trusted Popular Domains Allowlist
+# Matched ONLY on the extracted registered domain (e.g. "google.com", "bbc.co.uk"),
+# NEVER as a substring — so "paypal.com.evil.xyz" or "google.com@evil.xyz" will NOT match.
+# One registered domain per line. Lines starting with '#' are comments.
+
+# Search, Tech & Developer Platforms
+google.com
+youtube.com
+gmail.com
+microsoft.com
+office.com
+live.com
+outlook.com
+apple.com
+icloud.com
+github.com
+gitlab.com
+stackoverflow.com
+python.org
+pypi.org
+mozilla.org
+cloudflare.com
+openai.com
+anthropic.com
+aws.amazon.com
+amazon.com
+adobe.com
+zoom.us
+slack.com
+dropbox.com
+notion.so
+
+# Reference, Education & News
+wikipedia.org
+wikimedia.org
+khanacademy.org
+coursera.org
+edx.org
+mit.edu
+stanford.edu
+harvard.edu
+berkeley.edu
+bbc.co.uk
+bbc.com
+nytimes.com
+reuters.com
+apnews.com
+theguardian.com
+nature.com
+ieee.org
+acm.org
+nih.gov
+cdc.gov
+irs.gov
+usa.gov
+nasa.gov
+
+# Social, Media & E-Commerce
+linkedin.com
+facebook.com
+instagram.com
+x.com
+twitter.com
+reddit.com
+netflix.com
+spotify.com
+ebay.com
+walmart.com
+target.com
+etsy.com
+shopify.com
+
+# Major Finance & Payments (official registered domains ONLY)
+paypal.com
+stripe.com
+visa.com
+mastercard.com
+chase.com
+bankofamerica.com
+wellsfargo.com
+citibank.com
+americanexpress.com
+capitalone.com
+schwab.com
+fidelity.com
+
+# Shipping & Logistics
+dhl.com
+fedex.com
+ups.com
+usps.com

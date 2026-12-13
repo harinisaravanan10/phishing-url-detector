@@ -1,0 +1,68 @@
+==============================================================================
+PHISHING URL DETECTOR - MODEL TRAINING & EVALUATION REPORT
+==============================================================================
+Dataset       : PhiUSIIL Phishing URL (UCI ID 967), deduplicated, URL-text features only
+Label mapping : y = 1 -> Phishing (raw UCI 0) | y = 0 -> Legitimate (raw UCI 1)
+Total samples : 235,370 | Train (80%): 188,296 | Test (20%): 47,074
+Train balance : 80,416 phishing (42.71%), 107,880 legitimate (57.29%)
+Test balance  : 20,104 phishing (42.71%), 26,970 legitimate (57.29%)
+Feature count : 35 text-only features
+
+------------------------------------------------------------------------------
+1. 5-FOLD CROSS-VALIDATION ON TRAINING SET (NO TEST DATA USED)
+------------------------------------------------------------------------------
+Model                           Acc     Prec   Recall   F1 (mean+/-std)   ROC-AUC
+Logistic Regression          0.9934   0.9989   0.9857   0.9922+/-0.0006    0.9973
+Random Forest                0.9961   0.9991   0.9917   0.9954+/-0.0003    0.9984
+XGBoost (Default)            0.9964   0.9990   0.9924   0.9957+/-0.0003    0.9985
+XGBoost (Tuned)              0.9964   0.9990   0.9926   0.9958+/-0.0002    0.9984
+
+------------------------------------------------------------------------------
+2. HELD-OUT TEST SET RESULTS (20% STRATIFIED SPLIT, random_state=42)
+------------------------------------------------------------------------------
+Model                          Acc    Prec     Rec      F1     AUC  Time(s)   ms/1k
+Logistic Regression         0.9940  0.9990  0.9869  0.9929  0.9977   0.0361    0.77
+Random Forest               0.9964  0.9992  0.9922  0.9957  0.9987   0.2947    6.26
+XGBoost (Default)           0.9967  0.9992  0.9930  0.9961  0.9986   0.0893    1.90
+XGBoost (Tuned)             0.9968  0.9991  0.9934  0.9962  0.9985   0.1207    2.56
+
+------------------------------------------------------------------------------
+3. CONFUSION MATRICES ON TEST SET  [[TN, FP], [FN, TP]]
+------------------------------------------------------------------------------
+Logistic Regression        TN=26,950 | FP=20 | FN=263 | TP=19,841
+Random Forest              TN=26,955 | FP=15 | FN=156 | TP=19,948
+XGBoost (Default)          TN=26,954 | FP=16 | FN=140 | TP=19,964
+XGBoost (Tuned)            TN=26,952 | FP=18 | FN=133 | TP=19,971
+
+------------------------------------------------------------------------------
+4. SELECTED BEST MODEL (by 5-Fold Train CV F1): XGBoost (Tuned)
+------------------------------------------------------------------------------
+Tuned XGBoost best hyperparameters (20 RandomizedSearchCV trials, 5-fold F1):
+  - subsample: 0.95
+  - n_estimators: 350
+  - min_child_weight: 1
+  - max_depth: 10
+  - learning_rate: 0.05
+  - gamma: 0.1
+  - colsample_bytree: 0.85
+
+Top 15 Most Important Features (Best Model):
+   1. slash_count                  0.36922
+   2. is_https                     0.28982
+   3. path_length                  0.28756
+   4. at_count                     0.02265
+   5. digit_count                  0.00881
+   6. is_abused_tld                0.00492
+   7. hostname_dot_count           0.00312
+   8. subdomain_count              0.00273
+   9. dot_count                    0.00197
+  10. url_length                   0.00137
+  11. special_char_count           0.00133
+  12. hostname_length              0.00122
+  13. tld_length                   0.00083
+  14. digit_ratio                  0.00074
+  15. hostname_digit_count         0.00073
+
+NOTE: High test-set scores reflect the PhiUSIIL URL distribution (e.g., many
+legitimate samples are bare homepages). Always check real-world URLs honestly.
+==============================================================================
