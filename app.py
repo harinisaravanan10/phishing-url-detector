@@ -116,16 +116,29 @@ def render_verdict_banner(res: DetectionResult) -> None:
 
 
 def main() -> None:
-    st.title("🛡️ Phishing URL Detector (College Project Prototype)")
-    st.caption("Text-only URL analyzer combining a strict domain allowlist, optional threat feeds, and tuned XGBoost.")
+    header_col, info_col = st.columns([5, 1])
 
-    # Prominent Disclaimer (Honesty Rules)
-    st.warning(
-        "**Disclaimer (Educational Prototype):** This tool analyzes **URL text only** — it never opens, fetches, "
-        "or visits any URL. Machine learning predictions **can be wrong** (false positives on unfamiliar websites "
-        "with deep paths, or false negatives on novel attacks) and do **not** achieve 100% real-world accuracy. "
-        "**This is not security advice.**"
-    )
+    with header_col:
+        st.title("🛡️ Phishing URL Detector")
+        st.caption(
+            "Intelligent URL analysis powered by machine learning."
+        )
+
+    with info_col:
+        with st.popover("ⓘ Safety note"):
+            st.markdown("**About this tool**")
+
+            st.caption(
+                "We analyze links without opening the websites. "
+                "Results may not always be correct. "
+                "Always verify unfamiliar links before sharing "
+                "personal information."
+            )
+
+            st.caption(
+                "If external threat checks are enabled, "
+                "URLs may be shared with the security provider."
+            )
 
     try:
         pipeline = get_pipeline()
