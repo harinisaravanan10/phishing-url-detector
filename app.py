@@ -154,36 +154,61 @@ def main() -> None:
         st.session_state["url_input"] = ""
 
     # Sidebar: Layer statuses & Uncertain band thresholds
-    with st.sidebar:
-        st.header("System Settings & Layers")
+       # Advanced Settings
+    with st.popover("⚙️ Advanced Settings"):
 
-        enable_l1 = st.checkbox("Enable Layer 1 (Trusted Allowlist)", value=True)
-        st.caption(f"Layer 1: {len(pipeline.allowlist)} registered domains loaded (`data/allowlist.txt`).")
+        st.markdown("### Detection Settings")
+
+        enable_l1 = st.checkbox(
+            "Enable trusted domain checking",
+            value=True
+        )
+
+        st.caption(
+            f"{len(pipeline.allowlist)} trusted domains available."
+        )
 
         l2_enabled, l2_status_text = pipeline.layer2_is_configured()
-        enable_l2 = st.checkbox("Enable Layer 2 (Threat Feeds)", value=l2_enabled, disabled=not l2_enabled)
-        st.caption(f"Layer 2: {l2_status_text}")
 
-        st.caption(f"Layer 3: `{pipeline.model_name}` (`models/best_model.joblib`)")
+        enable_l2 = st.checkbox(
+            "Enable external threat checking",
+            value=l2_enabled,
+            disabled=not l2_enabled
+        )
+
+        if l2_enabled:
+            st.caption("External threat checking is available.")
+        else:
+            st.caption("External threat checking is unavailable.")
 
         st.divider()
-        st.subheader("Uncertain Verdict Band")
+
+        st.markdown("### Detection Sensitivity")
+
         low_thresh, high_thresh = st.slider(
-            "Flag as Uncertain when ML phishing probability is between:",
+            "Uncertainty range",
             min_value=0.10,
             max_value=0.90,
             value=(0.35, 0.65),
-            step=0.05,
+            step=0.05
         )
+
         st.caption(
-            f"Below **{low_thresh:.2f}** = Legitimate · **{low_thresh:.2f}–{high_thresh:.2f}** = Uncertain · "
-            f"Above **{high_thresh:.2f}** = Phishing"
+            f"Below {low_thresh:.0%}: Legitimate | "
+            f"{low_thresh:.0%}–{high_thresh:.0%}: Uncertain | "
+            f"Above {high_thresh:.0%}: Phishing"
         )
 
-    tab_single, tab_batch, tab_charts = st.tabs(
-        ["🔍 Single URL Check", "📄 Batch CSV Check", "📊 Training Results & Charts"]
-    )
+        st.caption(
+            "Recommended: Keep the default settings."
+        )
 
+        st.divider()
+
+        st.markdown("### Model Information")
+
+        st.caption(f"ML Model: {pipeline.model_name}")
+        st.caption("Analysis method: URL text analysis")
     # ------------------------------------------------------------------
     # TAB 1: SINGLE URL CHECK + SESSION HISTORY
     # ------------------------------------------------------------------
