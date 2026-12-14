@@ -117,13 +117,7 @@ def render_verdict_banner(res: DetectionResult) -> None:
 
 
 def main() -> None:
-    header_col, info_col = st.columns([5, 1])
-
-    with header_col:
-        st.title("🛡️ Phishing URL Detector")
-        st.caption(
-            "Intelligent URL analysis powered by machine learning."
-        )
+    spacer_col, settings_col, info_col, more_col = st.columns([5, 1.4, 1.4, 0.7])
 
     with info_col:
         with st.popover("ⓘ Safety note"):
@@ -154,7 +148,7 @@ def main() -> None:
         st.session_state["url_input"] = ""
 
     # Advanced Settings
-    with st.popover("⚙️ Advanced Settings"):
+    with settings_col.popover("⚙️ Settings"):
 
         st.markdown("### Detection Settings")
 
@@ -208,6 +202,17 @@ def main() -> None:
 
         st.caption(f"ML Model: {pipeline.model_name}")
         st.caption("Analysis method: URL text analysis")
+
+    with more_col:
+        with st.popover("⋮"):
+            st.markdown("**More options**")
+            st.caption("Share the application by copying this link:")
+            st.code("https://phishing-url-detector-demo1.streamlit.app/", language=None)
+            st.link_button("GitHub repository", "https://github.com/harinisaravanan10/phishing-url-detector")
+            st.link_button("Star repository on GitHub", "https://github.com/harinisaravanan10/phishing-url-detector")
+
+    st.title("🛡️ Phishing URL Detector")
+    st.caption("Intelligent URL analysis powered by machine learning.")
 
     tab_single, tab_batch, tab_charts = st.tabs(
         ["🔍 URL Scanner", "📄 Batch Analysis", "📊 Model Performance"]
