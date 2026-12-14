@@ -225,7 +225,7 @@ def main() -> None:
                     feat_df = pd.DataFrame(
                         [{"Feature": k, "Value": v} for k, v in res.features.items()]
                     )
-                    st.dataframe(feat_df, use_container_width=True, hide_index=True)
+                    st.dataframe(feat_df, width="stretch", hide_index=True)
 
                 # Save to session history (newest first)
                 st.session_state["history"].insert(
@@ -249,7 +249,7 @@ def main() -> None:
                 st.session_state["history"] = []
                 st.rerun()
             hist_df = pd.DataFrame(st.session_state["history"])
-            st.dataframe(hist_df, use_container_width=True, hide_index=True)
+            st.dataframe(hist_df,width="stretch", hide_index=True)
         else:
             st.caption("No URLs checked in this session yet.")
 
@@ -330,7 +330,7 @@ def main() -> None:
                             m3.metric("Phishing", int((out_df["verdict"] == "Phishing").sum()))
                             m4.metric("Uncertain / Invalid", int(out_df["verdict"].isin(["Uncertain", "Invalid Input"]).sum()))
 
-                            st.dataframe(out_df, use_container_width=True, hide_index=True)
+                            st.dataframe(out_df, width="stretch", hide_index=True)
 
                             csv_bytes = out_df.to_csv(index=False).encode("utf-8")
                             st.download_button(
@@ -358,7 +358,7 @@ def main() -> None:
         cols = st.columns(2)
         for idx, (title, path) in enumerate(chart_files):
             if path.exists():
-                cols[idx % 2].image(str(path), caption=title, use_container_width=True)
+                cols[idx % 2].image(str(path), caption=title, width="stretch")
 
 
 if __name__ == "__main__":
