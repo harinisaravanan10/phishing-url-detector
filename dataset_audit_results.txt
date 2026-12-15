@@ -1,0 +1,87 @@
+============================================================
+PHISHING URL DATASET AUDIT
+============================================================
+
+Total rows: 235,370
+Missing URLs: 0
+Missing labels: 0
+
+1. CLASS DISTRIBUTION
+        Count  Percentage
+label                    
+1      134850       57.29
+0      100520       42.71
+
+2. DUPLICATES AND CONFLICTING LABELS
+Duplicate URLs: 0
+URLs with conflicting labels: 0
+
+3. EXTRACTING URL FEATURES
+Successfully analyzed: 235,370
+Parsing failures: 0
+
+4. AVERAGE FEATURE VALUES BY CLASS
+label                  0       1
+url_length        46.221  27.229
+hostname_length   24.441  19.229
+path_length        8.713   0.000
+query_length       5.189   0.000
+slash_count        3.016   2.000
+path_slash_count   0.978   0.000
+dot_count          2.169   2.162
+digit_count        4.336   0.051
+hyphen_count       0.546   0.083
+is_https           0.486   1.000
+is_homepage        0.718   1.000
+has_query          0.060   0.000
+subdomain_count    0.833   1.029
+
+5. HTTPS USAGE BY CLASS (%)
+is_https      0       1
+label                  
+0         51.37   48.63
+1          0.00  100.00
+
+6. HOMEPAGE VS INTERNAL URL (%)
+0 = Internal URL, 1 = Homepage
+is_homepage      0       1
+label                     
+0            28.17   71.83
+1             0.00  100.00
+
+7. SLASH COUNT DISTRIBUTION (%)
+slash_count     2      3     4     5     6     7     8     9     10   11    12    13    14   15    16
+label                                                                                                
+0             40.3  40.16  9.64  4.84  1.87  1.53  0.63  0.41  0.18  0.3  0.06  0.02  0.02  0.0  0.01
+1            100.0   0.00  0.00  0.00  0.00  0.00  0.00  0.00  0.00  0.0  0.00  0.00  0.00  0.0  0.00
+
+8. PATH LENGTH DISTRIBUTION
+          count  mean    std  min  25%  50%  75%     max
+label                                                   
+0      100520.0  8.71  35.36  0.0  0.0  1.0  6.0  4248.0
+1      134850.0  0.00   0.00  0.0  0.0  0.0  0.0     0.0
+
+9. DOMAIN DIVERSITY
+label
+0     65629
+1    132186
+Total unique domains: 197,709
+Repeated domains: 7,490
+Domains appearing in multiple classes: 106
+
+10. FEATURE CORRELATION WITH LABEL
+is_https            0.6140
+path_slash_count   -0.4996
+slash_count        -0.4817
+is_homepage         0.4283
+hyphen_count       -0.3051
+hostname_length    -0.2825
+url_length         -0.2278
+has_query          -0.1885
+path_length        -0.1833
+digit_count        -0.1782
+subdomain_count     0.1698
+query_length       -0.1031
+dot_count          -0.0062
+
+11. AUDIT COMPLETED

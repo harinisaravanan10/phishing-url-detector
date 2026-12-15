@@ -1,0 +1,93 @@
+============================================================
+LEGITIMATE DATASET VALIDATION
+============================================================
+
+Total collected URLs: 8,515
+
+1. DATA QUALITY
+Missing URLs: 0
+Missing labels: 0
+Duplicate URLs: 0
+Incorrect labels: 0
+
+2. OVERLAP WITH ORIGINAL DATASET
+Already existing legitimate URLs: 0
+Conflicting phishing URLs: 0
+
+3. DOMAIN VALIDATION
+Domain mismatches: 0
+Unique registered domains: 20
+
+4. URL STRUCTURAL DIVERSITY
+HTTPS URLs: 8,515
+HTTP URLs: 0
+URLs with query parameters: 4
+
+Path length statistics:
+count    8515.00
+mean       51.76
+std        27.63
+min         3.00
+25%        29.00
+50%        47.00
+75%        69.00
+max       196.00
+
+Path depth distribution:
+path_depth
+1     136
+2    1975
+3    2950
+4    1475
+5     895
+6     382
+7     630
+8      71
+9       1
+
+5. PATH LENGTH CATEGORIES
+path_length
+Empty path                 0
+1-20 characters          839
+21-50 characters        3842
+51-100 characters       3275
+Above 100 characters     559
+
+6. KEYWORD DIVERSITY
+login          : 18
+signin         : 1
+sign-in        : 2
+account        : 19
+verify         : 1
+secure         : 89
+payment        : 10
+checkout       : 1
+password       : 23
+reset          : 12
+register       : 3
+support        : 82
+search         : 62
+download       : 43
+
+7. DOMAIN OVERLAP
+Domains already in original dataset: 7
+New registered domains: 13
+
+8. SAMPLE URL REVIEW
+https://wordpress.org/documentation/how-the-quote-block-works/
+https://www.geeksforgeeks.org/devops/how-to-use-kubernetes-horizontal-pod-autoscaler/
+https://github.com/solutions/executive-insights
+https://www.oracle.com/fr/database/definition-data-platform/
+https://www.microsoft.com/en-us/copilot/blog/2024/01/29/best-practices-in-moving-to-cloud-native-endpoint-management/
+https://www.w3schools.com/tags/tag_html.asp
+https://www.geeksforgeeks.org/javascript/javascript-regexp-flags-property/
+https://www.cloudflare.com/press/press-releases/2018/cloudflare-continues-to-build-on-its-massive-global-network-in-second-quarter/
+https://github.com/resources/articles/what-is-fuzz-testing
+https://www.cloudflare.com/nl-nl/press/press-releases/2025/cloudflare-helps-anthropic-and-leading-tech-companies-to-unlock-real-ai-through-claude-mcp/
+https://www.docker.com/ja-jp/newsletter-subscription/2024-09-09-add-copy-instructions/
+https://www.cloudflare.com/id-id/press/press-releases/2026/cloudflare-becomes-the-first-and-only-sase-platform-to-support-modern-post/
+https://www.cloudflare.com/ja-jp/press/press-releases/2026/cloudflares-ai-workspace-platform-partners-with-leading-applications-and-deployment-teams-to-make-ai-productive-in-the-enterprise/
+https://github.com/features/issues
+https://kubernetes.io/pt-br/docs/reference/setup-tools/kubeadm/generated/kubeadm_certs_renew_controller-manager.conf/
+
+9. VALIDATION COMPLETED

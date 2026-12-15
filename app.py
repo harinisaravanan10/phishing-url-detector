@@ -11,6 +11,8 @@ Safety guarantee:
 
 from __future__ import annotations
 
+import json
+from urllib.parse import urlsplit
 from datetime import datetime
 from pathlib import Path
 import re
@@ -25,8 +27,8 @@ from layers import DetectionResult, PhishingDetectorPipeline
 
 
 BASE_DIR = Path(__file__).resolve().parent
-CHARTS_DIR = BASE_DIR / "charts"
-RESULTS_PATH = BASE_DIR / "results.txt"
+CHARTS_DIR = BASE_DIR / "results_v3" / "charts"
+RESULTS_PATH = BASE_DIR / "results_v3" / "final_evaluation.json"
 
 WHITESPACE_RE = re.compile(r"\s")
 
@@ -58,7 +60,14 @@ def validate_url_input(raw_text: str) -> tuple[bool, str]:
     if len(cleaned) < 4:
         return False, "Input is too short to be a valid URL. Example: `https://example.com`."
 
-    _, hostname, _, _, _, _ = _safe_parse_url(cleaned)
+    try:
+        parsed = urlsplit(cleaned if "://" in cleaned else "http://" + cleaned)
+        hostname = parsed.hostname
+        _ = parsed.port
+        if parsed.scheme not in ("http", "https") or "\\" in cleaned:
+            return False, "Only HTTP(S) URLs are supported."
+    except ValueError:
+        return False, "Invalid URL."
     if not hostname or ("." not in hostname and hostname != "localhost" and ":" not in hostname):
         return (
             False,
@@ -71,7 +80,7 @@ def render_verdict_banner(res: DetectionResult) -> None:
     """Render verdict and raw model score separately."""
     colors = {"Legitimate": "#4ADE80", "Phishing": "#F87171", "Uncertain": "#FBBF24"}
     color = colors.get(res.verdict, "#FBBF24")
-    verdict = escape(str(res.verdict))
+    verdict = escape({"Legitimate": "Low risk (not verified safe)", "Phishing": "High risk"}.get(res.verdict, res.verdict))
     with st.container(border=True):
         st.markdown(f'<h2 style="color:{color};margin:0">{verdict}</h2>', unsafe_allow_html=True)
         st.caption(f"Decision source: {res.deciding_layer}")
@@ -190,7 +199,7 @@ def main() -> None:
 
         enable_l2 = st.checkbox(
             "Enable external threat checking",
-            value=l2_enabled,
+            value=False,
             disabled=not l2_enabled
         )
 
@@ -207,14 +216,14 @@ def main() -> None:
             "Uncertainty range",
             min_value=0.10,
             max_value=0.90,
-            value=(0.35, 0.65),
-            step=0.05
+            value=(0.35, pipeline.threshold),
+            step=0.025
         )
 
         st.caption(
-            f"Below {low_thresh:.0%}: Legitimate | "
+            f"At or below {low_thresh:.1%}: Low risk | "
             f"{low_thresh:.0%}–{high_thresh:.0%}: Uncertain | "
-            f"Above {high_thresh:.0%}: Phishing"
+            f"At or above {high_thresh:.1%}: High risk"
         )
 
         st.caption(
@@ -290,7 +299,7 @@ def main() -> None:
                     st.markdown(f"- **Parsed Hostname:** `{res.hostname or 'N/A'}`")
                     st.markdown(f"- **Registered Domain:** `{res.registered_domain or 'N/A'}`")
 
-                with st.expander("Inspect all 35 extracted URL-text features"):
+                with st.expander(f"Inspect all {len(res.features)} extracted URL-text features"):
                     feat_df = pd.DataFrame(
                         [{"Feature": k, "Value": v} for k, v in res.features.items()]
                     )
@@ -303,8 +312,7 @@ def main() -> None:
                         "Time": datetime.now().strftime("%H:%M:%S"),
                         "URL": res.url,
                         "Verdict": res.verdict,
-                        "Confidence (%)": round(res.confidence_pct, 1),
-                        "ML Phish Prob (%)": round((res.phishing_probability or 0.0) * 100, 1),
+                        "ML Score (%)": round((res.phishing_probability or 0.0) * 100, 1),
                         "Deciding Layer": res.deciding_layer,
                     },
                 )
@@ -365,8 +373,7 @@ def main() -> None:
                                         {
                                             "url": url_str,
                                             "verdict": "Invalid Input",
-                                            "confidence_pct": 0.0,
-                                            "ml_phishing_prob": None,
+                                            "ml_phishing_score": None,
                                             "deciding_layer": "Input Validation",
                                             "top_reason": err,
                                         }
@@ -383,8 +390,7 @@ def main() -> None:
                                         {
                                             "url": r.url,
                                             "verdict": r.verdict,
-                                            "confidence_pct": round(r.confidence_pct, 2),
-                                            "ml_phishing_prob": round(r.phishing_probability or 0.0, 4),
+                                            "ml_phishing_score": round(r.phishing_probability or 0.0, 4),
                                             "deciding_layer": r.deciding_layer,
                                             "top_reason": r.top_reasons[0] if r.top_reasons else "",
                                         }
@@ -395,8 +401,8 @@ def main() -> None:
                             out_df = pd.DataFrame(records)
                             m1, m2, m3, m4 = st.columns(4)
                             m1.metric("Total URLs", len(out_df))
-                            m2.metric("Legitimate", int((out_df["verdict"] == "Legitimate").sum()))
-                            m3.metric("Phishing", int((out_df["verdict"] == "Phishing").sum()))
+                            m2.metric("Low risk", int((out_df["verdict"] == "Legitimate").sum()))
+                            m3.metric("High risk", int((out_df["verdict"] == "Phishing").sum()))
                             m4.metric("Uncertain / Invalid", int(out_df["verdict"].isin(["Uncertain", "Invalid Input"]).sum()))
 
                             st.dataframe(out_df, width="stretch", hide_index=True)
@@ -413,21 +419,24 @@ def main() -> None:
     # TAB 3: MODEL METRICS & CHARTS
     # ------------------------------------------------------------------
     with tab_charts:
-        st.subheader("Model Evaluation & Charts (from Stage 3 Training)")
+        st.subheader("Normalized model evaluation")
+        st.caption("Development diagnostic benchmarks, not independent final validation of the layered system.")
         if RESULTS_PATH.exists():
-            with st.expander("View full training report (results.txt)", expanded=False):
-                st.code(RESULTS_PATH.read_text(encoding="utf-8"), language="text")
-
-        chart_files = [
-            ("ROC Curves (Test Set)", CHARTS_DIR / "roc_curves.png"),
-            ("Best Model Confusion Matrix", CHARTS_DIR / "confusion_matrix_best.png"),
-            ("All Models Confusion Matrices", CHARTS_DIR / "confusion_matrices_all.png"),
-            ("Top 15 Feature Importances", CHARTS_DIR / "feature_importance.png"),
-        ]
-        cols = st.columns(2)
-        for idx, (title, path) in enumerate(chart_files):
+            report = json.loads(RESULTS_PATH.read_text())
+            metrics = report["internal_test"]
+            cols = st.columns(4)
+            for col, key in zip(cols, ["accuracy", "precision", "recall", "f1"]):
+                col.metric(key.upper(), f"{metrics[key]:.2%}")
+            st.write(f"Internal false-positive rate: {metrics['false_positive_rate']:.2%}")
+            st.write(f"External phishing recall: {report['external_phishing_test']['recall']:.2%}")
+            st.write("Practical legitimate examples incorrectly flagged: 6/20")
+            st.caption("Scores are uncalibrated; these metrics use the binary model threshold, not the layered verdict.")
+            with st.expander("Full evaluation report"):
+                st.json(report)
+        for name in ["confusion_matrix.png", "roc_curve.png"]:
+            path = CHARTS_DIR / name
             if path.exists():
-                cols[idx % 2].image(str(path), caption=title, width="stretch")
+                st.image(str(path))
 
 
 if __name__ == "__main__":

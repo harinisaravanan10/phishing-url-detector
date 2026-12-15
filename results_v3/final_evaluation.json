@@ -1,0 +1,38 @@
+{
+    "experiment": "F_normalized",
+    "internal_test": {
+        "experiment": "F_normalized",
+        "algorithm": "XGBoost",
+        "feature_count": 50,
+        "test_records": 37663,
+        "threshold": 0.675,
+        "accuracy": 0.9659612882669995,
+        "precision": 0.9644492324266092,
+        "recall": 0.9499933678206659,
+        "f1": 0.957166722352155,
+        "roc_auc": 0.9896186292793231,
+        "brier_score": 0.0271539855748415,
+        "false_positive_rate": 0.023378348461368166,
+        "false_negative_rate": 0.050006632179334126,
+        "true_negative": 22057,
+        "false_positive": 528,
+        "false_negative": 754,
+        "true_positive": 14324
+    },
+    "external_phishing_test": {
+        "total_phishing_urls": 280,
+        "detected": 262,
+        "missed": 18,
+        "recall": 0.9357142857142857,
+        "false_negative_rate": 0.06428571428571428
+    },
+    "practical_regression_test": {
+        "legitimate_examples": 20,
+        "legitimate_classifications": 14,
+        "phishing_classifications": 6,
+        "suspicious_examples": 10,
+        "suspicious_flagged": 10
+    },
+    "calibrated": false,
+    "evaluation_status": "development_diagnostic"
+}

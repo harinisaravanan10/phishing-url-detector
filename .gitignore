@@ -3,5 +3,29 @@ __pycache__/
 .venv/
 venv/
 .env
-data/phiusiil_clean.csv
+
+# Datasets
+data/*.csv
+!data/sample_batch.csv
 data/openphish_feed.txt
+
+# Feature caches
+feature_cache/
+
+# Experimental models
+models/*.joblib
+!models/F_normalized.joblib
+
+# Backups and temporary files
+*.bak
+integration_context.txt
+
+# Experimental results
+results_v2/
+results_v3/*
+
+# Required evaluation reports
+!results_v3/final_evaluation.json
+!results_v3/model_comparison.csv
+!results_v3/charts/
+!results_v3/charts/*.png
