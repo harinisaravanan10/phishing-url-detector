@@ -29,3 +29,5 @@ results_v3/*
 !results_v3/model_comparison.csv
 !results_v3/charts/
 !results_v3/charts/*.pngresults_independent/independent_predictions.csv
+
+results_independent/independent_predictions.csv
