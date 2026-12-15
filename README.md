@@ -1,125 +1,512 @@
-# Phishing URL Detector (College Project Prototype)
 
-> **Disclaimer:** This prototype analyzes **URL text only** — it never opens, fetches, or visits any URL. Machine learning predictions **can be wrong** and do **not** achieve 100% real-world accuracy. **This tool is for educational and research demonstration only and is not security advice.**
+# Phishing URL Detector
 
----
+A machine learning-based phishing URL detection system designed to identify potentially malicious links through URL-text analysis, registered-domain checking and optional threat intelligence.
 
-## 1. Simple Explanation (How It Works)
+![Python](https://img.shields.io/badge/Python-3.11-blue)
+![XGBoost](https://img.shields.io/badge/ML-XGBoost-orange)
+![Streamlit](https://img.shields.io/badge/Frontend-Streamlit-red)
+![Status](https://img.shields.io/badge/Status-Research_Prototype-green)
 
-When you paste a URL into this app, it runs through **three safety layers** without ever contacting the website:
+## Live Application
 
-1. **Layer 1 — Trusted Domain Allowlist (`data/allowlist.txt`):**
-   Checks whether the URL's **registered domain** (for example, `paypal.com` in `https://www.paypal.com/us/home`) is on a list of 76 well-known domains. It **never** uses substring matching, so `http://paypal.com.account-verify-alert.xyz/login` (registered domain: `account-verify-alert.xyz`) and `https://accounts.google.com@evil-login-portal.xyz/signin` (registered domain: `evil-login-portal.xyz`) are **not** allowed.
-2. **Layer 2 — Optional Threat Feed (`layers.py`):**
-   Optionally checks a local OpenPhish file (`data/openphish_feed.txt`) and/or the Google Safe Browsing API (`GOOGLE_SAFE_BROWSING_API_KEY` environment variable). If neither is configured, Layer 2 skips gracefully and displays **Disabled**.
-3. **Layer 3 — Machine Learning Model (`models/best_model.joblib`):**
-   Extracts **35 text-only features** from the URL (`features.py`) — lengths, counts of dots/hyphens/slashes/digits/special symbols, `@`, `?`, `&`, Shannon entropy, HTTPS usage, IP-address host, URL shorteners, abused TLDs, suspicious keywords (`login`, `verify`, `secure`, `account`, `update`, `bank`, `confirm`, `password`), and brand impersonation outside the registered domain — and predicts `P(Phishing)` using a tuned **XGBoost** classifier.
-   - Below `0.35` → **Legitimate**
-   - `0.35` to `0.65` → **Uncertain** (configurable in the sidebar)
-   - Above `0.65` → **Phishing**
+- Main application: https://phishing-url-detector-demo1.streamlit.app/
+- Development preview: https://phishing-url-detector-preview.streamlit.app/
 
----
+> Disclaimer: This application is an educational and research prototype. It does not guarantee website safety. Predictions may be incorrect, and model scores are not calibrated probabilities of real-world phishing risk.
 
-## 2. Project Files
+## 1. Project Overview
 
-- `stage1_data.py` — Downloads UCI PhiUSIIL (`id=967`), verifies labels, removes 425 duplicate URLs, saves `data/phiusiil_clean.csv`.
-- `features.py` — Shared 35-feature text-only extractor (used by both training and the web app).
-- `test_features.py` — 9 unit tests for `features.py`.
-- `train.py` — 80/20 stratified split, 5-fold CV on train, 20-trial `RandomizedSearchCV` for XGBoost, saves `models/best_model.joblib`, `results.txt`, and PNG charts in `charts/`.
-- `stage4_honest_test.py` — Evaluates the raw ML model on 24 hand-picked URLs outside the dataset.
-- `layers.py` & `stage5_test_layers.py` — 3-layer reliability pipeline and 4 unit tests.
-- `data/allowlist.txt` — Registered domains allowlist (76 domains).
-- `data/sample_batch.csv` — Sample CSV for testing the Batch upload tab.
-- `app.py` — Streamlit web interface.
+Phishing websites deceive users into revealing sensitive information such as passwords, banking credentials and personal details.
 
----
+This project provides a lightweight detection system that analyzes URL characteristics without opening the target website.
 
-## 3. How to Run (Windows PowerShell)
+The project also investigates dataset bias, false-positive reduction, domain-aware evaluation and uncertainty-aware classification.
 
-Open **Windows PowerShell** and move into the project folder:
+## 2. Key Features
 
-```powershell
-cd C:\Users\admin\.gemini\antigravity\scratch\phishing-url-detector
+- Real-time single URL analysis
+- Batch URL detection through CSV upload
+- Downloadable prediction results
+- Three-layer detection architecture
+- Normalized URL feature extraction
+- XGBoost classification using 50 features
+- URL Anatomy visualization
+- Brand Lookalike Radar
+- Adjustable detection thresholds
+- Low-risk, high-risk and uncertain verdicts
+- Session-based prediction history
+- Model indicators and decision-layer explanations
+- Model performance dashboard
+- Optional external threat intelligence
+
+## 3. Technology Stack
+
+| Component | Technology |
+|---|---|
+| Programming Language | Python 3.11 |
+| Web Interface | Streamlit |
+| Machine Learning | XGBoost, Scikit-learn |
+| Data Processing | Pandas, NumPy |
+| URL Parsing | urllib.parse, tldextract |
+| Visualization | Matplotlib |
+| Model Serialization | Joblib |
+| Version Control | Git and GitHub |
+| Deployment | Streamlit Community Cloud |
+
+## 4. System Architecture
+
+```mermaid
+flowchart TD
+    A[User URL or CSV Upload] --> B[Input Validation]
+    B --> C[URL Parsing]
+    C --> D[Registered Domain Checking]
+    C --> E[Optional Threat Intelligence]
+    C --> F[URL Normalization]
+    F --> G[50 Feature Extraction]
+    G --> H[XGBoost Classifier]
+    D --> I[Layered Decision Engine]
+    E --> I
+    H --> I
+    I --> J[Low Risk]
+    I --> K[Uncertain]
+    I --> L[High Risk]
+    C --> M[URL Anatomy and Lookalike Radar]
+    J --> N[Results Dashboard]
+    K --> N
+    L --> N
+    M --> N
 ```
 
-### Option A: Launch the already-trained web app
-```powershell
+### Layer 1: Registered Domain Checking
+
+The system checks the actual registered domain against a trusted-domain allowlist.
+
+Domain matching is based on parsed domain information rather than simple substring matching.
+
+A trusted-domain match does not guarantee safety. Conflicting high-risk model predictions can produce an uncertain verdict.
+
+### Layer 2: Optional Threat Intelligence
+
+The system supports:
+
+- Local OpenPhish threat-feed matching
+- Google Safe Browsing API integration
+
+External threat checking is disabled by default.
+
+When an external API is enabled, submitted URLs may be shared with the configured security provider.
+
+### Layer 3: Machine Learning
+
+The deployed model is a normalized XGBoost classifier trained using 50 URL-text features.
+
+Default ML decision thresholds:
+
+| Model Score | Risk Category |
+|---|---|
+| At or below 0.350 | Low risk |
+| Between 0.350 and 0.675 | Uncertain |
+| At or above 0.675 | High risk |
+
+The final layered verdict also considers registered-domain and enabled threat-intelligence checks.
+
+## 5. Dataset Preparation
+
+The primary dataset is the PhiUSIIL Phishing URL Dataset from the UCI Machine Learning Repository.
+
+Dataset source:
+https://archive.ics.uci.edu/dataset/967/phiusiil+phishing+url+dataset
+
+### Data Collection
+
+| Dataset Source | Records |
+|---|---:|
+| Cleaned PhiUSIIL dataset | 235,370 |
+| Official sitemap collection V1 | 8,515 |
+| Official sitemap collection V2 | 7,212 |
+| Curated and constructed legitimate URL candidates | 370 |
+| OpenPhish feed | 300 |
+| Total collected records | 251,767 |
+
+The original dataset contained 100,520 phishing URLs and 134,850 legitimate URLs after duplicate removal.
+
+Additional legitimate URL candidates were collected to improve the representation of internal paths, search queries, login pages and other common URL structures.
+
+Official-domain provenance and structural validation were used for legitimate candidates, but these do not independently establish website safety.
+
+### Label Mapping
+
+Original dataset:
+
+- 0: Phishing
+- 1: Legitimate
+
+Internal model labels:
+
+- 0: Legitimate
+- 1: Phishing
+
+### Domain-Aware Dataset Split
+
+The combined base dataset contains 251,097 records.
+
+| Dataset Partition | Records |
+|---|---:|
+| Training | 175,769 |
+| Validation | 37,665 |
+| Internal test | 37,663 |
+
+Registered domains were separated across the training, validation and internal test partitions.
+
+The additional dynamic URL candidates were handled separately to prevent domain overlap with protected evaluation partitions.
+
+Of the 300 OpenPhish records, 280 belonged to domains not present in the base dataset or dynamic augmentation candidates. The remaining 20 were separated as overlapping-domain records.
+
+## 6. Dataset Bias Investigation
+
+The original PhiUSIIL dataset exhibited substantial structural differences between legitimate and phishing URLs.
+
+| URL Characteristic | Original Legitimate URLs |
+|---|---:|
+| HTTPS usage | 100% |
+| Empty URL path | 100% |
+| www prefix | 100% |
+| Query parameters | 0% |
+
+The original model relied heavily on HTTPS usage, slash count and path length.
+
+Although the original model achieved high benchmark accuracy, it incorrectly classified many ordinary legitimate URLs.
+
+The original baseline classified all 12 legitimate URLs in a 24-example practical stress test as phishing.
+
+This motivated the following improvements:
+
+- Collection of diverse legitimate URL candidates
+- Registered-domain-aware dataset splitting
+- Extended feature engineering
+- Shortcut-feature ablation
+- URL normalization
+- Validation-based threshold selection
+- Uncertainty-aware classification
+
+## 7. Feature Engineering
+
+The project investigates three feature extraction versions.
+
+### Version 1
+
+35 conventional URL-text features, including:
+
+- URL and hostname length
+- Character counts
+- Digit and symbol ratios
+- Shannon entropy
+- HTTPS usage
+- IP-address detection
+- Suspicious keywords
+- Brand-related indicators
+
+### Version 2
+
+53 features incorporating additional information such as:
+
+- Registered-domain characteristics
+- Public suffix depth
+- Subdomain characteristics
+- Encoded characters
+- Query parameter count
+- Brand similarity
+- Brand lookalike indicators
+
+### Version 3
+
+The deployed feature extractor uses 50 features.
+
+It excludes three identified shortcut features:
+
+- is_https
+- slash_count
+- path_length
+
+It also normalizes common URL variations, including leading www and root-level trailing slashes, for ML feature extraction.
+
+Normalization is applied to model inputs and does not replace the original URL used for security-related parsing.
+
+## 8. Model Experiments
+
+Multiple experiments were conducted to investigate dataset augmentation, feature engineering, normalization and model selection.
+
+| Experiment | Description | Validation Accuracy | Validation Recall | Validation FPR |
+|---|---|---:|---:|---:|
+| A | Original dataset, XGBoost | 92.42% | 98.98% | 11.96% |
+| B | Augmented dataset, XGBoost | 98.44% | 97.73% | 1.08% |
+| C | Enhanced features, XGBoost | 98.18% | 98.53% | 2.06% |
+| D | Shortcut-feature ablation | 96.97% | 95.32% | 1.93% |
+| E | Random Forest | 97.27% | 95.75% | 1.71% |
+| F | Normalized XGBoost | 95.58% | 95.08% | 4.09% |
+| G | Hostname-focused XGBoost | 52.57% | 95.58% | 76.15% |
+
+The normalized XGBoost model (Experiment F) was selected for deployment based on its improved performance on practical legitimate URL examples while retaining detection of the tested suspicious examples.
+
+It was not the highest-performing model on the internal validation benchmark.
+
+## 9. Final Model Evaluation
+
+### Internal Test Results
+
+Model: F_normalized
+
+Algorithm: XGBoost
+
+Feature count: 50
+
+Binary classification threshold: 0.675
+
+Test records: 37,663
+
+| Metric | Result |
+|---|---:|
+| Accuracy | 96.60% |
+| Precision | 96.44% |
+| Recall | 95.00% |
+| F1 Score | 95.72% |
+| ROC-AUC | 98.96% |
+| False Positive Rate | 2.34% |
+| False Negative Rate | 5.00% |
+| Brier Score | 0.02715 |
+
+### Confusion Matrix
+
+| Actual / Predicted | Legitimate | Phishing |
+|---|---:|---:|
+| Legitimate | 22,057 | 528 |
+| Phishing | 754 | 14,324 |
+
+![Confusion Matrix](results_v3/charts/confusion_matrix.png)
+
+### ROC Curve
+
+![ROC Curve](results_v3/charts/roc_curve.png)
+
+### External Phishing Evaluation
+
+| Metric | Result |
+|---|---:|
+| Feed-reported phishing URLs | 280 |
+| Detected | 262 |
+| Missed | 18 |
+| Recall | 93.57% |
+
+These internal and external results are development diagnostic benchmarks, as evaluation results were examined during model development.
+
+### Practical Regression Evaluation
+
+| Metric | Baseline A | Normalized Model F |
+|---|---:|---:|
+| Legitimate examples correctly classified | 0/20 | 14/20 |
+| Legitimate examples incorrectly flagged | 20/20 | 6/20 |
+| Suspicious examples flagged | 10/10 | 10/10 |
+
+The normalized model reduced the number of incorrect phishing classifications by 70% relative to Baseline A on this small diagnostic sample.
+
+The suspicious examples are illustrative URL patterns rather than independently verified phishing websites.
+
+## 10. Independent Layered System Evaluation
+
+An additional evaluation was conducted on December 15, 2026, using legitimate URL candidates from previously unseen registered domains.
+
+| Metric | Result |
+|---|---:|
+| Legitimate URL candidates | 26 |
+| Unique registered domains | 20 |
+| Low-risk verdicts | 25 |
+| Uncertain verdicts | 1 |
+| High-risk verdicts | 0 |
+| Execution errors | 0 |
+| Low-risk classification rate | 96.15% |
+| Observed high-risk flag rate | 0% |
+| Decisive coverage | 96.15% |
+
+Evaluation settings:
+
+- Low threshold: 0.350
+- High threshold: 0.675
+- Trusted-domain checking: Enabled
+- Threat-feed lookup: Disabled
+
+No eligible fresh phishing URLs were available after filtering previously used URLs and registered domains from the downloaded OpenPhish feed.
+
+Therefore, independent phishing detection performance remains unmeasured.
+
+The observed zero high-risk flag rate on 26 legitimate candidates must not be interpreted as a universal zero false-positive rate.
+
+## 11. Project Structure
+
+```text
+phishing-url-detector/
+├── app.py
+├── layers.py
+├── features.py
+├── features_v2.py
+├── features_v3.py
+├── url_insights.py
+├── dataset_audit.py
+├── stage1_data.py
+├── collect_legitimate_urls.py
+├── collect_legitimate_urls_v2.py
+├── collect_dynamic_urls.py
+├── collect_phishing_urls.py
+├── validate_legitimate_urls.py
+├── validate_all_datasets.py
+├── build_dataset.py
+├── split_dataset.py
+├── train.py
+├── train_v2.py
+├── train_v3.py
+├── evaluate_v2.py
+├── evaluate_v3.py
+├── independent_evaluation.py
+├── test_features_v2.py
+├── models/
+│   └── F_normalized.joblib
+├── data/
+│   ├── allowlist.txt
+│   └── sample_batch.csv
+├── results_v3/
+│   ├── final_evaluation.json
+│   ├── model_comparison.csv
+│   └── charts/
+├── results_independent/
+│   └── evaluation_summary.json
+├── .streamlit/
+│   └── config.toml
+├── requirements.txt
+├── .gitignore
+└── README.md
+```
+
+Generated datasets, feature caches and intermediate model artifacts are excluded from new Git commits where applicable.
+
+Legacy project files are retained for historical comparison.
+
+## 12. Installation and Execution
+
+Clone the repository:
+
+```bash
+git clone https://github.com/harinisaravanan10/phishing-url-detector.git
+cd phishing-url-detector
+```
+
+Install dependencies:
+
+```bash
 pip install -r requirements.txt
+```
+
+Launch the application:
+
+```bash
 streamlit run app.py
 ```
 
-### Option B: Reproduce everything from scratch
-```powershell
+The application can run using the included trained model without retraining.
+
+### Optional Threat Intelligence
+
+Configure the GOOGLE_SAFE_BROWSING_API_KEY environment variable or provide a local OpenPhish feed at data/openphish_feed.txt.
+
+Enable external threat checking through the application settings when required.
+
+Never commit API keys or other secrets to GitHub.
+
+## 13. Experimental Reproduction
+
+Run the dataset preparation scripts:
+
+```bash
 python stage1_data.py
-python -m unittest test_features.py -v
-python train.py
-python stage4_honest_test.py
-python stage5_test_layers.py
-streamlit run app.py
+python dataset_audit.py
+python collect_legitimate_urls.py
+python validate_legitimate_urls.py
+python collect_legitimate_urls_v2.py
+python collect_dynamic_urls.py
+python collect_phishing_urls.py
+python validate_all_datasets.py
+python build_dataset.py
+python split_dataset.py
 ```
 
-*(Optional Layer 2 setup: set `$env:GOOGLE_SAFE_BROWSING_API_KEY="YOUR_KEY"` in PowerShell before `streamlit run app.py`, or place an OpenPhish URL list at `data\openphish_feed.txt`.)*
+Run feature testing and model experiments:
 
----
+```bash
+python test_features_v2.py
+python train_v2.py
+python evaluate_v2.py
+python train_v3.py
+python evaluate_v3.py
+```
 
-## 4. Results Summary
+Run the independent evaluation after generating its required development evaluation files:
 
-### Dataset (PhiUSIIL Phishing URL, UCI ID 967)
-- Raw rows: **235,795** → Duplicates removed: **425** → Unique URLs: **235,370**
-- Verified label mapping: Raw `0` = **Phishing** (`100,520`, 42.71%), Raw `1` = **Legitimate** (`134,850`, 57.29%)
-- Stratified 80/20 split (`random_state=42`): **188,296** train / **47,074** held-out test
+```bash
+python independent_evaluation.py
+```
 
-### 5-Fold Cross-Validation (Training Set Only)
-| Model | Accuracy | Precision | Recall | F1 (Mean ± Std) | ROC-AUC |
-|---|---:|---:|---:|---:|---:|
-| Logistic Regression (scaled) | 0.9934 | 0.9989 | 0.9857 | 0.9922 ± 0.0006 | 0.9973 |
-| Random Forest | 0.9961 | 0.9991 | 0.9917 | 0.9954 ± 0.0003 | 0.9984 |
-| XGBoost (Default) | 0.9964 | 0.9990 | 0.9924 | 0.9957 ± 0.0003 | 0.9985 |
-| **XGBoost (Tuned)** | **0.9964** | **0.9990** | **0.9926** | **0.9958 ± 0.0002** | **0.9984** |
+Exact reproduction requires the original collected dataset snapshots and compatible software versions. Live sitemaps and phishing feeds may change over time.
 
-### Held-Out Test Set (47,074 URLs)
-| Model | Accuracy | Precision | Recall | F1 | ROC-AUC | Test Pred Time | ms / 1k URLs |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Logistic Regression (scaled) | 0.9940 | 0.9990 | 0.9869 | 0.9929 | 0.9977 | 0.0361 s | 0.77 ms |
-| Random Forest | 0.9964 | 0.9992 | 0.9922 | 0.9957 | 0.9987 | 0.2947 s | 6.26 ms |
-| XGBoost (Default) | 0.9967 | 0.9992 | 0.9930 | 0.9961 | 0.9986 | 0.0893 s | 1.90 ms |
-| **XGBoost (Tuned)** | **0.9968** | **0.9991** | **0.9934** | **0.9962** | **0.9985** | **0.1207 s** | **2.56 ms** |
+## 14. Limitations
 
-Best tuned XGBoost confusion matrix on test (`[[TN, FP], [FN, TP]]`): `TN = 26,952 | FP = 18 | FN = 133 | TP = 19,971`.
+- URL-text analysis cannot establish whether a webpage is genuinely safe.
+- Webpage content, visual appearance, domain age and SSL certificate validity are not analyzed.
+- Dataset bias has been reduced in some practical examples but has not been eliminated.
+- Compromised legitimate websites may evade URL-based detection.
+- Model scores are not calibrated probabilities.
+- The independent legitimate evaluation sample is small.
+- Fresh independent phishing evaluation remains pending.
+- Constructed legitimate URLs may not correspond to active pages.
+- Domain-aware splitting does not eliminate all possible campaign or URL-template similarity.
+- Feature-based explanations may use global feature importance rather than exact local SHAP values.
+- Threat intelligence depends on the availability and freshness of external sources.
 
-### Honest Out-of-Sample Stress Test (24 Hand-Picked URLs, 0 Overlap with Dataset)
-- **Raw ML Model alone (`stage4_honest_test.py`):** **12/24 (50.0%)** — caught `12/12` phishing lookalikes (`FN = 0`), but flagged all `12/12` legitimate deep URLs (`FP = 12`, e.g. `https://en.wikipedia.org/wiki/Phishing`).
-- **Why:** In PhiUSIIL, almost all legitimate samples are bare homepages (`path_length = 0`, `slash_count = 2`), so the model heavily relied on `slash_count` (0.369), `is_https` (0.290), and `path_length` (0.288).
-- **Full 3-Layer Pipeline (`stage5_test_layers.py`):** **24/24** on those same 24 test URLs because Layer 1 rescued the 12 popular domains while Layer 3 still caught all 12 lookalikes.
+## 15. Future Enhancements
 
----
+- Larger and more diverse independent evaluation datasets
+- Continuous monitoring of evolving phishing patterns
+- Probability calibration
+- Browser extension integration
+- QR code URL extraction and analysis
+- Additional domain reputation indicators
+- Improved multilingual and internationalized domain detection
 
-## 5. Limitations (Important!)
+These enhancements are proposed future work and are not claimed as implemented features.
 
-1. **Dataset bias (bare homepages vs. deep paths):** Legitimate sites *not* on `data/allowlist.txt` that have long paths or query parameters (for example, a small local blog or university subpage) can still trigger False Positives in Layer 3.
-2. **Text-only analysis:** The detector never inspects webpage HTML, SSL certificates, domain registration age (WHOIS), or visual page content. Compromised legitimate sites or phishing hosted on allowlisted domains cannot be distinguished by URL text alone.
-3. **Evolving attacks:** Attackers constantly change tactics; no static ML model can guarantee 100% accuracy in the real world.
-4. **Explanations:** When `shap` is not installed, reasons are generated from global XGBoost feature importances paired with each URL's feature values rather than exact per-sample Shapley values.
+## 16. References and Resources
 
----
+- UCI PhiUSIIL Phishing URL Dataset:
+  https://archive.ics.uci.edu/dataset/967/phiusiil+phishing+url+dataset
 
-## 6. 5-Minute Live Demo Script (What to Paste & Say)
+- OpenPhish:
+  https://openphish.com/
 
-1. **0:00–1:00 — Introduce the Problem & Safety Design:**
-   - Point to the yellow disclaimer banner.
-   - *Say:* "This is a URL-text-only phishing detector. It never visits or fetches suspicious links, and it combines three layers: a strict registered-domain allowlist, an optional threat feed, and a tuned XGBoost model."
-2. **1:00–2:00 — Demo Legitimate URL (Layer 1) vs. Spoofed Lookalike (Layer 3):**
-   - Click **Try Legitimate URL** (`https://www.paypal.com/us/home`) → click **Check URL**.
-   - *Say:* "It turns Green as Legitimate because Layer 1 matched the exact registered domain `paypal.com`."
-   - Next, click **Try Phishing Lookalike** (`http://paypal.com.account-verify-alert.xyz/login`) → click **Check URL**.
-   - *Say:* "Notice `paypal.com` is in the URL, but Layer 1 does NOT fall for substring tricks because the registered domain is `account-verify-alert.xyz`. Layer 3 flags it Red as Phishing and lists the top 5 reasons."
-3. **2:00–3:00 — Demo `@` Authority Trick & Uncertain Band:**
-   - Paste `https://accounts.google.com@evil-login-portal.xyz/signin` → click **Check URL**.
-   - *Say:* "Everything before `@` is a decoy; the true host is `evil-login-portal.xyz`, so our parser catches it."
-   - Then click **Try Ambiguous URL** (or adjust the sidebar **Uncertain Verdict Band** slider) to show the **Amber (Uncertain)** verdict and explain why surfacing uncertainty is safer than forcing a confident guess.
-4. **3:00–4:00 — Batch CSV & Session History:**
-   - Scroll down to show the **Session History** table logging every check.
-   - Switch to **Batch CSV Check**, upload `data/sample_batch.csv`, click **Run Batch Prediction**, and show the downloadable predictions CSV.
-5. **4:00–5:00 — Honest Research Findings (Tab 3: Training Results & Charts):**
-   - Open **Training Results & Charts** to show the ROC curve, confusion matrix, and feature importance PNGs.
-   - *Say:* "Although XGBoost got 99.68% on the UCI test split, our honest out-of-sample test showed 12/24 false positives on deep legitimate URLs because PhiUSIIL mostly contains bare homepages — which motivated our 3-layer architecture."
+- XGBoost Documentation:
+  https://xgboost.readthedocs.io/
+
+- Scikit-learn Documentation:
+  https://scikit-learn.org/
+
+- Streamlit Documentation:
+  https://docs.streamlit.io/
+
+- Public Suffix List:
+  https://publicsuffix.org/
+
+## 17. Conclusion
+
+This project demonstrates a layered, URL-based phishing detection approach using machine learning, registered-domain checking and optional threat intelligence.
+
+The experiments highlight the importance of evaluating dataset bias and practical generalization instead of relying solely on benchmark accuracy.
+
+The system is intended to support phishing awareness and academic research rather th
+an replace professional cybersecurity solutions.

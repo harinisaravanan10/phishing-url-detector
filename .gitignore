@@ -28,4 +28,4 @@ results_v3/*
 !results_v3/final_evaluation.json
 !results_v3/model_comparison.csv
 !results_v3/charts/
-!results_v3/charts/*.png
+!results_v3/charts/*.pngresults_independent/independent_predictions.csv
