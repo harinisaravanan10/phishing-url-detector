@@ -8,3 +8,4 @@ streamlit>=1.30.0
 # Optional (for per-URL SHAP explanations; app automatically uses XGBoost feature
 # importance + feature values if shap is not installed):
 # shap>=0.45.0
+tldextract==5.3.0
