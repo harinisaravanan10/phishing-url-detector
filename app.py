@@ -19,6 +19,7 @@ from html import escape
 import pandas as pd
 import streamlit as st
 
+from url_insights import inspect_url
 from features import _safe_parse_url
 from layers import DetectionResult, PhishingDetectorPipeline
 
@@ -89,6 +90,49 @@ def render_verdict_banner(res: DetectionResult) -> None:
             st.caption("Raw model output, not a verified real-world probability of harm.")
         else:
             st.caption("No ML score available for this decision.")
+
+
+def render_url_insights(url: str) -> None:
+    try:
+        info = inspect_url(url)
+    except (ValueError, UnicodeError):
+        st.warning("URL anatomy could not parse this address reliably.")
+        return
+    with st.container(border=True):
+        st.subheader("URL Anatomy")
+        st.caption("Find the actual domain rather than trusting familiar words in a link.")
+        parts = [(info["scheme"] + "://", "#94A3B8")]
+        if info["userinfo"]:
+            parts.append(("[user info hidden]@", "#FBBF24"))
+        if info["subdomain"]:
+            parts.append((info["subdomain"] + ".", "#A78BFA"))
+        parts.append((info["domain"] or info["host"], "#38BDF8"))
+        if info["port"] is not None:
+            parts.append((":" + str(info["port"]), "#94A3B8"))
+        parts.append((info["path"], "#94A3B8"))
+        if info["query"]:
+            parts.append(("?[query hidden]", "#94A3B8"))
+        if info["fragment"]:
+            parts.append(("#[fragment hidden]", "#94A3B8"))
+        html = "".join(f'<span style="color:{color}">{escape(value)}</span>' for value, color in parts)
+        st.markdown('<div style="overflow-wrap:anywhere;font-family:monospace;font-size:1.1rem">'+html+'</div>', unsafe_allow_html=True)
+        st.caption("Purple: subdomain | Cyan: registered domain or host | Grey: other parts")
+        st.text("Registered domain: " + (info["domain"] or "Not identified"))
+        st.text("Public suffix: " + (info["suffix"] or "Not identified"))
+        if info["userinfo"]:
+            st.warning("This URL contains user information before the hostname, which can be misleading.")
+        if info["ip"]:
+            st.info("This address uses an IP rather than a domain name.")
+    with st.container(border=True):
+        st.subheader("Lookalike Radar")
+        match = info["match"]
+        if match:
+            st.warning(match["technique"])
+            st.text("Resembles: " + match["brand"])
+            st.caption(f"Domain-label similarity: {match['similarity']:.0%}. This is not a phishing probability.")
+        else:
+            st.info("No lookalike found in the current brand list.")
+        st.caption("Limited offline heuristic check; absence of a match does not establish safety. This does not change the ML verdict.")
 
 
 def main() -> None:
@@ -230,6 +274,7 @@ def main() -> None:
                     enable_layer2=enable_l2,
                 )
                 render_verdict_banner(res)
+                render_url_insights(url_text)
 
                 col_left, col_right = st.columns([3, 2])
                 with col_left:
